@@ -1,4 +1,4 @@
-![vk-unicloud-admin](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/ad18e7d6-ae0e-4424-bf3d-6e3dad1036a1.png)
+![vk-unicloud-admin](https://cdn.fsq.pub/vkdoc/vk-admin/ad18e7d6-ae0e-4424-bf3d-6e3dad1036a1.png)
 
 > **插件名称：** `vk-unicloud-admin`
 >
@@ -142,13 +142,13 @@
 
 > `DCloud Appid` 获取方法：打开 uniapp 项目根目录下的 `manifest.json`，复制其中的 `appid` 字段值。
 
-![获取 DCloud Appid](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/e717232f-0f18-4dee-8437-5dec2c224920.png)
+![获取 DCloud Appid](https://cdn.fsq.pub/vkdoc/vk-admin/e717232f-0f18-4dee-8437-5dec2c224920.png)
 
 **第二步：** 在用户管理中配置该用户允许登录的端
 
 进入「用户管理」，找到对应用户，点击「编辑」，勾选允许其登录的应用端。
 
-![配置用户登录端](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/18cd54d5-bedc-4d4f-bda2-7c339c865257.png)
+![配置用户登录端](https://cdn.fsq.pub/vkdoc/vk-admin/18cd54d5-bedc-4d4f-bda2-7c339c865257.png)
 
 **第三步：** 配置完成，重新登录即可。
 

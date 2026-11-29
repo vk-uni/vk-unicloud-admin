@@ -71,7 +71,7 @@
 
 #### 17、美化云函数请求过程中的日志排版，使请求日志一目了然。
 
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/4a44fbf8-6b5e-43a6-b443-51a108dec125.png)
+![](https://cdn.fsq.pub/vkdoc/vk-client/4a44fbf8-6b5e-43a6-b443-51a108dec125.png)
 
 #### 18、可以 `强制关闭` 云端服务（适用于需要临时关闭后端服务的情况，如腾讯云迁移数据到阿里云时需要先关闭服务，否则迁移过程中会有新数据产生）
 
@@ -99,7 +99,7 @@
 
 ##### 插件部分 API 功能体验地址
 
-![插件首页体验地址](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-vk-cloud-router-test/51de83e0-e9ae-11ea-81ea-f115fe74321c.png?x-oss-process=image/resize,h_250 '插件首页体验地址')
+![插件首页体验地址](https://cdn.fsq.pub/vkdoc/vk-client/51de83e0-e9ae-11ea-81ea-f115fe74321c.png '插件首页体验地址')
 
 ## 快速上手 - 安装步骤
 

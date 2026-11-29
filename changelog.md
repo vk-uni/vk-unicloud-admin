@@ -847,7 +847,7 @@
 ## 1.11.7（2022-07-05）
 * 1、【升级】`vk-unicloud-admin-ui` 包升级至 `1.11.22`
 * 2、【优化】`万能表单` `remote-select` 组件 当设置 `showAll:true` 时，新增 `刷新选项按钮`（方便数据库数据变动后手动刷新选项）[传送门](https://vkdoc.fsq.pub/admin/components/10%E3%80%81remote-select.html)
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/06e4bb4b-da42-46d8-83e2-a6a99618bdd5.png)
+![](https://cdn.fsq.pub/vkdoc/vk-admin/06e4bb4b-da42-46d8-83e2-a6a99618bdd5.png)
 * 3、【优化】`万能表格` `switch` 组件 支持直接在表格行内编辑 [传送门](https://vkdoc.fsq.pub/admin/components/14%E3%80%81switch.html#%E8%A1%A8%E6%A0%BC%E8%A1%8C%E5%86%85%E5%8A%A8%E6%80%81%E7%BC%96%E8%BE%91%E6%A8%A1%E5%BC%8F)
 * 4、【优化】`万能表格` `buttons`（字段扩展按钮列表）新增对应参数 `buttonsPosition` 默认为right（支持 left right bottom top）[传送门](https://vkdoc.fsq.pub/admin/2/table.html#buttons-%E5%AD%97%E6%AE%B5%E6%89%A9%E5%B1%95%E6%8C%89%E9%92%AE%E5%88%97%E8%A1%A8)
 
@@ -906,7 +906,7 @@
 ## 1.11.0（2022-06-10）
 * 1、【升级】`vk-unicloud-admin-ui` 包升级至 `1.11.4`
 * 2、【新增】`左侧菜单` 支持折叠模式
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/4d823e27-bfb8-4b0f-9387-b22e72d29389.png)
+![](https://cdn.fsq.pub/vkdoc/vk-admin/4d823e27-bfb8-4b0f-9387-b22e72d29389.png)
 
 **由于改动涉及框架文件较多，建议直接更新框架项目（如果你改动了框架内置的部分代码，你改动过的代码可能会被还原，因此如果你改动过框架内置代码，合并的时候，可以先看下改动的文件。）**
 
@@ -926,7 +926,7 @@
 * 1、【升级】`vk-unicloud-admin-ui` 包升级至 `1.10.10`
 * 2、【优化】`万能表单` `table-select` 组件支持对已选择的数据进行求和。如下图效果所示。[点击查看](https://vkdoc.fsq.pub/admin/components/12%E3%80%81table-select.html#summarykey-%E6%B1%82%E5%92%8C)
 
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/cd2a4240-a665-4209-bd82-75ba1870e95a.png)
+![](https://cdn.fsq.pub/vkdoc/vk-admin/cd2a4240-a665-4209-bd82-75ba1870e95a.png)
 
 * 3、【优化】`万能表单` `file-select` 组件新增属性 `upload`（是否允许上传，默认true） `updateCategory` （是否允许编辑分类，默认true）[点击查看](https://vkdoc.fsq.pub/admin/components/25%E3%80%81file-select.html)
 
@@ -1673,7 +1673,7 @@ console.log(info);
 ### vk-unicloud-admin 框架研究Q群:`22466457` 如有问题或建议可以在群内讨论。
 ### 更新内容
 #### 1、【修复】常用的 vk.baseDao `javascript代码块提示`（有部分错误的问题：少,号的问题）（在编辑器输入dao.即可弹出代码提示）[点击查看详情](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4019184&doc_id=975983)
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/fe965ad9-e9ed-44fc-ad0b-5bc286988e09.png)
+![](https://cdn.fsq.pub/vkdoc/shared/fe965ad9-e9ed-44fc-ad0b-5bc286988e09.png)
 
 #### 框架更新步骤指南 [点击查看](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4023455&doc_id=975983)
 ##### 框架学习Q群：`22466457` 欢迎萌新和大佬来使用和共同改进框架
@@ -1685,7 +1685,7 @@ console.log(info);
 ### 更新内容
 #### 1、【升级】`vk-unicloud-admin-ui` 包升级至 `1.3.3`
 #### 2、【优化】新增常用的 vk.baseDao `javascript代码块提示` （在编辑器输入dao.即可弹出代码提示）[点击查看详情](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4019184&doc_id=975983)
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/fe965ad9-e9ed-44fc-ad0b-5bc286988e09.png)
+![](https://cdn.fsq.pub/vkdoc/shared/fe965ad9-e9ed-44fc-ad0b-5bc286988e09.png)
 
 #### 框架更新步骤指南 [点击查看](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4023455&doc_id=975983)
 ##### 框架学习Q群：`22466457` 欢迎萌新和大佬来使用和共同改进框架
@@ -1841,7 +1841,7 @@ let item = that.$refs.table1.getCurrentRow(true);
 #### 2、【修复】`manifest.json`的 H5 配置中运行的基础路径 由 `admin` 改成 `/admin/`（规范）（如果你的前端托管只发布admin，则可以设置为空）
 #### 3、【新增】万能表单新增 `file-select` 组件（素材库选择组件），可以直接选择已上传的素材。[点击查看](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4176041&doc_id=975983)
 #### 4、【重要】新增 `素材管理` 页面，可管理已上传的图片、视频、文件等素材。[点击查看](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4176041&doc_id=975983)
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/f795789f-a7e7-4117-953f-07fe2a25f300.png)
+![](https://cdn.fsq.pub/vkdoc/vk-admin/f795789f-a7e7-4117-953f-07fe2a25f300.png)
 #### 5、【优化】万能表单`remote-select` 新增属性`actionData` [点击查看](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4050267&doc_id=975983)
 #### 6、【优化】万能表单`radio` 新增属性`actionData`   [点击查看](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4050276&doc_id=975983)
 #### 7、【优化】万能表单`checkbox` 新增属性`actionData`  [点击查看](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4050277&doc_id=975983)
@@ -1923,7 +1923,7 @@ let item = that.$refs.table1.getCurrentRow(true);
 ### 更新内容
 #### 1、【升级】`vk-unicloud-admin-ui` 包升级至 `1.1.11`
 #### 2、【新增】`万能表单` 新增组件 `array<object>`(子表单-对象数组)  [点击查看文档](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4109698&doc_id=975983)
-#### ![查看示例图](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/67cda695-e3f9-469f-9870-9f248b415400.png)
+#### ![查看示例图](https://cdn.fsq.pub/vkdoc/vk-admin/67cda695-e3f9-469f-9870-9f248b415400.png)
 #### 3、【新增】`万能表单` 新增组件 `array<string>`(字符串数组) 
  ```js
 { key:"array1", title:"数组字符串类型", type:"array<string>" }
@@ -2126,7 +2126,7 @@ that.$refs.table1.updateRows({
 ###  更新内容
 #### 1、【升级】`vk-unicloud-admin-ui` 包升级至 `1.0.9`
 #### 2、【新增】`JSON编辑器` `type: "json"` 可自由的编辑json对象 
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/f3181c8a-efc7-4a73-8595-d7c029d0eac3.png)
+![](https://cdn.fsq.pub/vkdoc/vk-admin/f3181c8a-efc7-4a73-8595-d7c029d0eac3.png)
 #### 3、【修复】`vk-data-input-editor` 组件在其他组件中使用时功能异常的bug
 
 #### 框架更新步骤指南 [点击查看](https://gitee.com/vk-uni/vk-uni-cloud-router/wikis/pages?sort_id=4023455&doc_id=975983)
@@ -2151,7 +2151,7 @@ that.$refs.table1.updateRows({
 
 ### 2021-05-15 `vk-unicloud-admin` 框架正式发布。
 
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/6deebd32-8075-4bdb-8e04-5839516ef4f4.png)
+![](https://cdn.fsq.pub/vkdoc/vk-admin/6deebd32-8075-4bdb-8e04-5839516ef4f4.png)
 
 ### vk-unicloud-admin 框架研究Q群:`22466457` 如有问题或建议可以在群内讨论。
 ### 插件名称：`vk-unicloud-admin`
@@ -2179,7 +2179,7 @@ that.$refs.table1.updateRows({
 
 ## 2021-05-15 `vk-unicloud-admin` 框架正式发布。
 
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/6deebd32-8075-4bdb-8e04-5839516ef4f4.png)
+![](https://cdn.fsq.pub/vkdoc/vk-admin/6deebd32-8075-4bdb-8e04-5839516ef4f4.png)
 
 ### vk-unicloud-admin 框架研究Q群:`22466457` 如有问题或建议可以在群内讨论。
 ### 插件名称：`vk-unicloud-admin`
@@ -2207,7 +2207,7 @@ that.$refs.table1.updateRows({
 
 ## 2021-05-15 `vk-unicloud-admin` 框架正式发布。
 
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/6deebd32-8075-4bdb-8e04-5839516ef4f4.png)
+![](https://cdn.fsq.pub/vkdoc/vk-admin/6deebd32-8075-4bdb-8e04-5839516ef4f4.png)
 
 ### vk-unicloud-admin 框架研究Q群:`22466457` 如有问题或建议可以在群内讨论。
 ### 插件名称：`vk-unicloud-admin`

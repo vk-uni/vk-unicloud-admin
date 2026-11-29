@@ -470,7 +470,7 @@
 * 完整框架项目地址：`https://ext.dcloud.net.cn/plugin?id=2204`[点击查看](https://ext.dcloud.net.cn/plugin?id=2204)
 ## 2.12.3（2022-11-05）
 * 1、【优化】新增 cancelAddTimeStr 配置，用于单独取消 _add_time_str
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/0092145a-8169-475d-83c5-c873ae8d0c05.png)
+![](https://cdn.fsq.pub/vkdoc/vk-client/0092145a-8169-475d-83c5-c873ae8d0c05.png)
 * 2、【优化】部分API的报错提示
 * 完整框架项目地址：`https://ext.dcloud.net.cn/plugin?id=2204`[点击查看](https://ext.dcloud.net.cn/plugin?id=2204)
 ## 2.12.2（2022-10-25）
@@ -569,7 +569,7 @@ exports.main = async (event, context) => {
 * 1、【重要】前端 `微信登录` 、 `微信获取openid` 等接口不再返回 `sessionKey` 取而代之的是返回 `encryptedKey`（加密后的数据，云函数解密后可获得 `sessionKey`）
 * 2、【重要】新增配置 `vk.crypto.aes` 用于返回给前端加密数据时的加密密钥
 
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/a4ca3d72-358e-4437-8766-d0b14e269697.png)
+![](https://cdn.fsq.pub/vkdoc/vk-client/a4ca3d72-358e-4437-8766-d0b14e269697.png)
 
 * 3、【新增】`vk.crypto.aes.encrypt` 用于加密数据
 * 4、【新增】`vk.crypto.aes.decrypt` 用于解密数据
@@ -603,7 +603,7 @@ console.log('sessionKey: ', sessionKey)
 * 1、【重要】前端 `微信登录` 、 `微信获取openid` 等接口不再返回 `sessionKey` 取而代之的是返回 `encryptedKey`（加密后的数据，云函数解密后可获得 `sessionKey`）
 * 2、【重要】新增配置 `vk.crypto.aes` 用于返回给前端加密数据时的加密密钥
 
-![](https://vkceyugu.cdn.bspapp.com/VKCEYUGU-cf0c5e69-620c-4f3c-84ab-f4619262939f/a4ca3d72-358e-4437-8766-d0b14e269697.png)
+![](https://cdn.fsq.pub/vkdoc/vk-client/a4ca3d72-358e-4437-8766-d0b14e269697.png)
 
 * 3、【新增】`vk.crypto.aes.encrypt` 用于加密数据
 * 4、【新增】`vk.crypto.aes.decrypt` 用于解密数据
