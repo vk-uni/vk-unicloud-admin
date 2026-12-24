@@ -17,9 +17,6 @@
         <!-- 右侧操作栏 -->
         <div class="vk-page-card-actions">
           <el-button type="primary" icon="el-icon-plus" @click="addBtn">添加用户</el-button>
-          <el-tooltip :disabled="!!table1.selectItem" content="请先点击需要操作的用户" placement="top">
-            <el-button type="warning" icon="el-icon-user" :disabled="!table1.selectItem" @click="bindRoleBtn()">绑定角色</el-button>
-          </el-tooltip>
           <el-button icon="el-icon-download" @click="exportExcel">导出Excel</el-button>
         </div>
       </div>
@@ -31,18 +28,21 @@
           :action="table1.action"
           :columns="table1.columns"
           :query-form-param="queryForm1"
-          :right-btns="['detail', 'update', 'delete', 'more']"
+          :custom-right-btns="table1.customRightBtns"
+          :right-btns="table1.rightBtns"
           :right-btns-more="table1.rightBtnsMore"
           :batch-btns="table1.batchBtns"
           :selection="true"
           :row-no="true"
           :pagination="true"
           :top="0"
-          @detail="detailBtn"
-          @update="updateBtn"
-          @delete="deleteBtn"
-          @current-change="currentChange"
-        ></vk-data-table>
+        >
+          <template v-slot:nickname="{ row, column }">
+            <el-button type="text" class="user-detail-link" :title="vk.pubfn.isNull(row.nickname) ? '查看用户详情' : row.nickname" @click.stop="openDetail(row)">
+              {{ vk.pubfn.isNull(row.nickname) ? column.defaultValue : row.nickname }}
+            </el-button>
+          </template>
+        </vk-data-table>
       </div>
     </div>
 
@@ -54,7 +54,7 @@
         :rules="form1.props.rules"
         :action="form1.props.action"
         :form-type="form1.props.formType"
-        :columns="form1.props.columns"
+        :columns="formColumns"
         label-width="120px"
         max-height="700px"
         @success="
@@ -73,11 +73,11 @@
     <detail
       ref="detailRef"
       v-model="formDatas.detail"
-      @edit-user="detailEditUser"
-      @edit-tags="detailEditTags"
-      @edit-comment="detailEditComment"
+      @edit-user="updateBtn"
+      @edit-tags="editDetailField($event, 'tags')"
+      @edit-comment="editDetailField($event, 'comment')"
       @reset-password="detailResetPassword"
-      @bind-role="detailBindRole"
+      @bind-role="bindRoleBtn"
     ></detail>
     <!-- 用户角色授权弹窗 -->
     <bindRole
@@ -133,7 +133,7 @@
           columns: [
             { key: 'avatar', title: '头像', type: 'avatar', width: 80 },
             { key: 'username', title: '用户名', type: 'text', width: 180, defaultValue: '未设置' },
-            { key: 'nickname', title: '昵称', type: 'text', width: 180, defaultValue: '未设置' },
+            { key: 'nickname', title: '昵称', type: 'text', width: 180, defaultValue: '-' },
             { key: 'mobile', title: '手机号', type: 'text', width: 120, defaultValue: '未绑定' },
             { key: 'email', title: '邮箱', type: 'text', width: 180, defaultValue: '未绑定' },
             {
@@ -206,13 +206,36 @@
             { key: 'last_login_ip', title: '最后登录ip', type: 'text', width: 120, defaultValue: '从未登录过' },
             { key: '_id', title: 'id', type: 'text', width: 280 },
           ],
-          // 当前高亮的记录
-          selectItem: '',
+          customRightBtns: [
+            {
+              title: '编辑',
+              type: 'primary',
+              icon: 'el-icon-edit',
+              onClick: (item) => this.updateBtn(item),
+            },
+          ],
+          rightBtns: [
+            {
+              mode: 'more',
+              splitButton: true, // 默认点击箭头展开，设置 trigger: 'hover' 可改为悬停展开
+              title: '角色',
+              type: 'default',
+              icon: 'el-icon-user',
+              onClick: (item) => this.bindRoleBtn(item),
+            },
+          ],
           rightBtnsMore: [
             {
               title: '重置密码',
               onClick: (item) => {
                 this.resetPasswordBtn(item);
+              },
+            },
+            {
+              title: '删除',
+              divided: true,
+              onClick: (item) => {
+                this.deleteBtn(item);
               },
             },
           ],
@@ -449,14 +472,6 @@
       refresh() {
         this.$refs.table1.refresh();
       },
-      // 获取当前选中的行的数据
-      getCurrentRow(key) {
-        return this.$refs.table1.getCurrentRow(key);
-      },
-      // 监听 - 行的选中高亮事件
-      currentChange(val) {
-        this.table1.selectItem = val;
-      },
       // 显示添加页面
       addBtn() {
         this.resetForm();
@@ -466,7 +481,7 @@
         this.form1.props.show = true;
       },
       // 显示修改页面
-      updateBtn({ item }) {
+      updateBtn(item) {
         let formData = vk.pubfn.copyObject(item);
         formData.login_appid_type = typeof formData.dcloud_appid === 'undefined' ? 0 : 1;
         this.form1.props.action = 'admin/system/user/sys/update';
@@ -476,13 +491,16 @@
         this.form1.props.show = true;
       },
       // 删除按钮
-      deleteBtn({ item, deleteFn }) {
-        deleteFn({
-          action: 'admin/system/user/sys/delete',
-          data: {
-            _id: item._id,
-          },
-        });
+      deleteBtn(item) {
+        const name = vk.pubfn.isNull(item.username) ? item._id : item.username;
+        this.$confirm(`确定删除用户「${name}」吗？`, '删除用户', { type: 'warning', confirmButtonText: '删除' })
+          .then(() => {
+            this.$refs.table1.deleteFn({
+              action: 'admin/system/user/sys/delete',
+              data: { _id: item._id },
+            });
+          })
+          .catch(() => {});
       },
       // 导出Excel
       exportExcel() {
@@ -492,40 +510,28 @@
       },
       // 角色绑定按钮
       bindRoleBtn(item) {
-        if (!item) item = this.getCurrentRow(true);
         vk.pubfn.openForm('bindRole', { item });
       },
-      // 详情按钮
-      detailBtn({ row }) {
-        vk.pubfn.openForm('detail', { item: row });
+      // 打开用户详情
+      openDetail(item) {
+        vk.pubfn.openForm('detail', { item });
       },
-      // 详情弹窗 - 编辑用户
-      detailEditUser(item) {
-        this.updateBtn({ item });
-      },
-      detailEditTags(item) {
-        let formData = vk.pubfn.copyObject(item);
+      editDetailField(item, formType) {
+        const formData = { _id: item._id, formType };
+        if (formType === 'tags') {
+          formData.tags = Array.isArray(item.tags) ? [...item.tags] : [];
+        } else {
+          formData.comment = vk.pubfn.isNull(item.comment) ? '' : item.comment;
+        }
         this.form1.props.action = 'admin/system/user/sys/update';
-        this.form1.props.formType = 'tags';
-        this.form1.props.title = '编辑标签';
-        this.form1.data = formData;
-        this.form1.props.show = true;
-      },
-      detailEditComment(item) {
-        let formData = vk.pubfn.copyObject(item);
-        this.form1.props.action = 'admin/system/user/sys/update';
-        this.form1.props.formType = 'comment';
-        this.form1.props.title = '编辑备注';
+        this.form1.props.formType = formType;
+        this.form1.props.title = formType === 'tags' ? '编辑标签' : '编辑备注';
         this.form1.data = formData;
         this.form1.props.show = true;
       },
       // 详情弹窗 - 重置密码
       detailResetPassword(item) {
         this.resetPasswordBtn(item);
-      },
-      // 详情弹窗 - 绑定角色
-      detailBindRole(item) {
-        this.bindRoleBtn(item);
       },
       // 重置密码按钮
       resetPasswordBtn(item) {
@@ -565,11 +571,27 @@
     // 监听属性
     watch: {},
     // 计算属性
-    computed: {},
+    computed: {
+      formColumns() {
+        const { columns, formType } = this.form1.props;
+        // 局部编辑时只初始化当前字段，避免隐藏的复选框向提交数据写入默认值。
+        if (formType === 'comment' || formType === 'tags') return columns.filter((item) => item.key === formType);
+        return columns;
+      },
+    },
   };
 </script>
 <style lang="scss" scoped>
   page {
     background-color: var(--bgcolor);
+  }
+
+  .user-detail-link {
+    min-width: 24px;
+    max-width: 100%;
+    min-height: 24px;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 </style>

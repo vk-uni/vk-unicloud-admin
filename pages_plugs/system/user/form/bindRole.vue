@@ -47,7 +47,7 @@
       return {
         // 页面基础数据
         page: {
-          title: '角色绑定',
+          title: '授权角色',
           submitText: '绑定',
           cancelText: '关闭',
           showCancel: true,

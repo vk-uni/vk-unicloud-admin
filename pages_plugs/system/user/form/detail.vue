@@ -3,7 +3,7 @@
   <vk-data-dialog
     v-model="value.show"
     :title="page.title"
-    :top="page.top"
+    top="4vh"
     :width="page.width"
     :destroy-on-close="false"
     custom-class="vk-user-detail-dialog"
@@ -11,241 +11,236 @@
     @open="onOpen"
     @closed="onClose"
   >
-    <div v-loading="page.loading" class="user-detail-dialog-body">
+    <div v-loading="page.loading">
       <div v-if="detailData._id" class="detail-panel">
-        <div class="detail-summary-actions">
-          <el-button size="small" type="primary" @click="onEditUser">编辑用户</el-button>
-          <el-button size="small" type="primary" @click="onBindRole">绑定角色</el-button>
-          <el-button size="small" type="warning" @click="onResetPassword">重置密码</el-button>
-        </div>
-
-        <div class="detail-summary-card">
-          <div class="summary-block summary-main">
-            <div class="summary-user">
-              <el-avatar :size="106" class="summary-user-avatar" :src="detailData.avatar" icon="el-icon-user-solid"></el-avatar>
-              <div class="summary-user-content">
-                <div class="summary-user-title">
-                  <span class="summary-user-name">{{ displayName }}</span>
-                  <el-tag :type="statusInfo.tagType" size="mini" effect="light">{{ statusInfo.label }}</el-tag>
+        <div class="profile-header">
+          <div class="profile-user">
+            <el-avatar :size="70" class="profile-avatar" :src="detailData.avatar" icon="el-icon-user-solid"></el-avatar>
+            <div class="profile-content">
+              <div class="profile-title">
+                <span class="profile-name">{{ displayName }}</span>
+                <el-tag :type="statusInfo.tagType" size="mini">{{ statusInfo.label }}</el-tag>
+                <div class="profile-roles tag-list">
+                  <el-tag disable-transitions v-for="item in roleTagList" :key="item.value" size="mini" effect="plain">{{ item.label }}</el-tag>
+                  <span v-if="roleTagList.length === 0" class="summary-empty">暂无角色</span>
                 </div>
-                <div class="summary-line">
-                  <span class="summary-label">用户名：</span>
-                  <span class="summary-value">{{ detailData.username || '-' }}</span>
-                  <i v-if="detailData.username" class="el-icon-document-copy copy-icon" @click="copyText(detailData.username)"></i>
-                </div>
-                <div class="summary-line">
-                  <span class="summary-label">用户ID：</span>
-                  <span class="summary-value">{{ detailData._id || '-' }}</span>
-                  <i v-if="detailData._id" class="el-icon-document-copy copy-icon" @click="copyText(detailData._id)"></i>
-                </div>
-                <div class="summary-line">
-                  <span class="summary-label">昵称：</span>
-                  <span class="summary-value">{{ detailData.nickname || '-' }}</span>
-                </div>
-                <div class="summary-line summary-line-tags">
-                  <span class="summary-label">用户角色：</span>
-                  <div class="tag-list">
-                    <el-tag v-for="item in roleTagList" :key="item.value" size="mini" effect="plain">{{ item.label }}</el-tag>
-                    <span v-if="roleTagList.length === 0" class="summary-empty">暂无角色</span>
+              </div>
+              <div class="profile-meta">
+                <div class="profile-field">
+                  <span class="detail-info-label">用户名：</span>
+                  <div class="detail-value">
+                    {{ displayValue(detailData.username) }}
+                    <el-button
+                      v-if="vk.pubfn.isNotNull(detailData.username)"
+                      type="text"
+                      class="icon-button copy-button"
+                      icon="el-icon-document-copy"
+                      title="复制用户名"
+                      @click="copyText(detailData.username)"
+                    ></el-button>
                   </div>
                 </div>
-                <div class="summary-line">
-                  <span class="summary-label">备注：</span>
-                  <span class="summary-value">{{ detailData.comment || '-' }}</span>
-                  <i v-if="detailData.comment" class="el-icon-edit-outline copy-icon" @click="onEditComment"></i>
+                <div class="profile-field">
+                  <span class="detail-info-label">用户 ID：</span>
+                  <div class="detail-value">
+                    {{ detailData._id }}
+                    <el-button type="text" class="icon-button copy-button" icon="el-icon-document-copy" title="复制用户 ID" @click="copyText(detailData._id)"></el-button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-
-          <div class="summary-block summary-meta">
-            <div class="summary-info-item">
-              <vk-data-icon name="vk-icon-phone" :size="16" color="#6b7687"></vk-data-icon>
-              <span class="summary-info-label">手机号：</span>
-              <span class="summary-info-value">{{ detailData.mobile }}</span>
-              <el-tag v-if="Number(detailData.mobile_confirmed) === 1" type="success" size="mini" effect="light">已验证</el-tag>
-            </div>
-            <div class="summary-info-item">
-              <vk-data-icon name="vk-icon-mail" :size="16" color="#6b7687"></vk-data-icon>
-              <span class="summary-info-label">邮箱：</span>
-              <span class="summary-info-value">{{ detailData.email || '-' }}</span>
-              <el-tag v-if="Number(detailData.email_confirmed) === 1" type="success" size="mini" effect="light">已验证</el-tag>
-            </div>
-            <div class="summary-info-item">
-              <vk-data-icon name="vk-icon-time" :size="16" color="#6b7687"></vk-data-icon>
-              <span class="summary-info-label">注册时间：</span>
-              <span class="summary-info-value">{{ formatTime(detailData.register_date) }}</span>
-            </div>
-            <div class="summary-info-item">
-              <vk-data-icon name="vk-icon-timefill" :size="16" color="#6b7687"></vk-data-icon>
-              <span class="summary-info-label">最后登录：</span>
-              <span class="summary-info-value">{{ formatTime(detailData.last_login_date) }}</span>
-            </div>
-            <div class="summary-info-item">
-              <vk-data-icon name="vk-icon-location" :size="16" color="#6b7687"></vk-data-icon>
-              <span class="summary-info-label">注册IP：</span>
-              <span class="summary-info-value">{{ detailData.register_ip || '-' }}</span>
-            </div>
-            <div class="summary-info-item">
-              <vk-data-icon name="vk-icon-locationfill" :size="16" color="#6b7687"></vk-data-icon>
-              <span class="summary-info-label">最后登录IP：</span>
-              <span class="summary-info-value">{{ detailData.last_login_ip || '-' }}</span>
-            </div>
-          </div>
-
-          <div class="summary-block summary-extra">
-            <div class="summary-info-item summary-info-top">
-              <span class="summary-info-label">所属应用：</span>
-              <div class="tag-list">
-                <el-tag v-for="item in appTagList" :key="item.value" size="mini" effect="plain">{{ item.label }}</el-tag>
-                <span v-if="appTagList.length === 0" class="summary-empty">全部应用</span>
-              </div>
-            </div>
-            <div class="summary-info-item">
-              <span class="summary-info-label">邀请码：</span>
-              <span class="summary-info-value">{{ detailData.my_invite_code || '-' }}</span>
-              <i v-if="detailData.my_invite_code" class="el-icon-document-copy copy-icon" @click="copyText(detailData.my_invite_code)"></i>
-            </div>
-            <div class="summary-info-item">
-              <span class="summary-info-label">邀请人：</span>
-              <span class="summary-info-value">{{ inviterName }}</span>
-            </div>
-            <div class="summary-info-item">
-              <span class="summary-info-label">邀请人ID：</span>
-              <span class="summary-info-value">{{ inviterId }}</span>
-              <i v-if="inviterId !== '-'" class="el-icon-document-copy copy-icon" @click="copyText(inviterId)"></i>
-            </div>
-            <div class="summary-info-item">
-              <span class="summary-info-label">受邀时间：</span>
-              <span class="summary-info-value">{{ formatTime(detailData.invite_time) }}</span>
-            </div>
-            <div class="summary-info-item">
-              <span class="summary-info-label">邀请人锁定：</span>
-              <el-tag :type="inviterLockInfo.tagType" size="mini" effect="light">{{ inviterLockInfo.label }}</el-tag>
-            </div>
+          <div class="profile-actions">
+            <el-button type="primary" @click="onEditUser">编辑用户</el-button>
+            <el-button @click="onBindRole">授权角色</el-button>
+            <el-button @click="onResetPassword">重置密码</el-button>
           </div>
         </div>
 
         <el-tabs v-model="activeTab" class="detail-tabs">
           <el-tab-pane label="基础信息" name="base">
-            <div class="detail-grid detail-grid-main">
-              <section class="detail-card detail-card-span-2 detail-card-basic">
-                <div class="detail-card-title">基本信息</div>
-                <div class="detail-info-grid detail-info-grid-2">
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">用户名</span>
-                    <span class="detail-info-value">{{ detailData.username || '-' }}</span>
-                  </div>
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">手机号码</span>
-                    <span class="detail-info-value detail-info-value-row">
-                      {{ detailData.mobile }}
-                      <i v-if="detailData.mobile" class="el-icon-document-copy copy-icon" @click="copyText(detailData.mobile)"></i>
-                      <el-tag v-if="detailData.mobile" :type="Number(detailData.mobile_confirmed) === 1 ? 'success' : 'info'" size="mini" effect="light">
-                        {{ Number(detailData.mobile_confirmed) === 1 ? '已验证' : '未验证' }}
-                      </el-tag>
-                    </span>
-                  </div>
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">性别</span>
-                    <span class="detail-info-value">{{ genderText }}</span>
-                  </div>
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">邮箱</span>
-                    <span class="detail-info-value detail-info-value-row">
-                      {{ detailData.email || '-' }}
-                      <el-tag v-if="detailData.email" :type="Number(detailData.email_confirmed) === 1 ? 'success' : 'info'" size="mini" effect="light">
-                        {{ Number(detailData.email_confirmed) === 1 ? '已验证' : '未验证' }}
-                      </el-tag>
-                    </span>
-                  </div>
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">用户状态</span>
-                    <span class="detail-info-value">
-                      <el-tag :type="statusInfo.tagType" size="mini" effect="light">{{ statusInfo.label }}</el-tag>
-                    </span>
-                  </div>
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">备注</span>
-                    <span class="detail-info-value">{{ detailData.comment || '-' }}</span>
-                  </div>
-                </div>
-              </section>
-
-              <section class="detail-card detail-card-third-party" style="grid-row: span 2">
-                <div class="detail-card-title">第三方账号</div>
-                <div class="third-party-list">
-                  <div v-for="item in thirdPartyRows" :key="item.key" class="third-party-item">
-                    <i class="vk-icon third-party-icon" :class="[item.iconClass, item.className]"></i>
-                    <span class="third-party-label">{{ item.label }}：</span>
-                    <el-tag :type="item.tagType" size="mini" effect="light">{{ item.value }}</el-tag>
-                  </div>
-                  <div v-if="thirdPartyRows.length === 0" class="summary-empty">暂无第三方账号信息</div>
-                </div>
-              </section>
-
-              <section class="detail-card detail-card-span-2 detail-card-register">
-                <div class="detail-card-title">注册信息</div>
-                <div class="detail-info-grid detail-info-grid-2">
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">注册时间</span>
-                    <span class="detail-info-value">{{ formatTime(detailData.register_date) }}</span>
-                  </div>
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">最后登录时间</span>
-                    <span class="detail-info-value">{{ formatTime(detailData.last_login_date) }}</span>
-                  </div>
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">注册IP</span>
-                    <span class="detail-info-value">{{ detailData.register_ip || '-' }}</span>
-                  </div>
-                  <div class="detail-info-item">
-                    <span class="detail-info-label">最后登录IP</span>
-                    <span class="detail-info-value">{{ detailData.last_login_ip || '-' }}</span>
-                  </div>
-                </div>
-              </section>
-
-              <div class="detail-card-pair detail-card-span-2">
-                <section class="detail-card detail-card-tags">
-                  <div class="detail-card-title">
-                    <span>用户标签</span>
-                    <i class="el-icon-edit-outline edit-icon" @click="onEditTags"></i>
-                  </div>
-                  <div class="tag-list tag-list-wrap">
-                    <el-tag v-for="item in userTagList" :key="item" size="mini" effect="light" type="success">{{ item }}</el-tag>
-                    <span v-if="userTagList.length === 0" class="summary-empty">暂无标签</span>
+            <div class="detail-grid">
+              <div class="detail-main">
+                <section class="detail-card detail-card-basic">
+                  <div class="detail-card-title">基本资料</div>
+                  <div class="detail-info-grid">
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">手机号：</span>
+                      <div class="detail-value">
+                        {{ displayValue(detailData.mobile) }}
+                        <template v-if="vk.pubfn.isNotNull(detailData.mobile)">
+                          <el-button type="text" class="icon-button copy-button" icon="el-icon-document-copy" title="复制手机号" @click="copyText(detailData.mobile)"></el-button>
+                          <el-tag :type="Number(detailData.mobile_confirmed) === 1 ? 'success' : 'info'" size="mini">
+                            {{ Number(detailData.mobile_confirmed) === 1 ? '已验证' : '未验证' }}
+                          </el-tag>
+                        </template>
+                      </div>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">性别：</span>
+                      <span class="detail-info-value">{{ genderText }}</span>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">邮箱：</span>
+                      <div class="detail-value">
+                        {{ displayValue(detailData.email) }}
+                        <template v-if="vk.pubfn.isNotNull(detailData.email)">
+                          <el-button type="text" class="icon-button copy-button" icon="el-icon-document-copy" title="复制邮箱" @click="copyText(detailData.email)"></el-button>
+                          <el-tag :type="Number(detailData.email_confirmed) === 1 ? 'success' : 'info'" size="mini">
+                            {{ Number(detailData.email_confirmed) === 1 ? '已验证' : '未验证' }}
+                          </el-tag>
+                        </template>
+                      </div>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">所属应用：</span>
+                      <div class="tag-list">
+                        <el-tag disable-transitions v-for="item in appTagList" :key="item.value" size="mini">{{ item.label }}</el-tag>
+                        <span v-if="appTagList.length === 0">全部应用</span>
+                      </div>
+                    </div>
+                    <div class="detail-info-item full-row">
+                      <span class="detail-info-label">用户标签：</span>
+                      <div class="tag-list">
+                        <el-tag disable-transitions v-for="item in userTagList" :key="item" size="mini" type="success" class="user-tag">{{ item }}</el-tag>
+                        <span v-if="userTagList.length === 0" class="summary-empty">暂无标签</span>
+                        <el-button type="text" class="icon-button" icon="el-icon-edit-outline" title="编辑标签" @click="onEditTags"></el-button>
+                      </div>
+                    </div>
+                    <div class="detail-info-item full-row">
+                      <span class="detail-info-label">备注：</span>
+                      <div class="detail-value">
+                        {{ displayValue(detailData.comment) }}
+                        <el-button type="text" class="icon-button" icon="el-icon-edit-outline" title="编辑备注" @click="onEditComment"></el-button>
+                      </div>
+                    </div>
                   </div>
                 </section>
-
-                <section class="detail-card detail-card-social">
-                  <div class="detail-card-title">社交信息</div>
-                  <div class="social-content">
-                    <div class="social-info-list">
-                      <div class="social-info-item">
-                        <vk-data-icon name="vk-icon-phone" :size="18" color="#6b7687"></vk-data-icon>
-                        <span class="social-info-label">手机号</span>
-                        <span class="social-info-value">{{ socialInfo.mobile || '-' }}</span>
-                        <i v-if="socialInfo.mobile" class="el-icon-document-copy copy-icon" @click="copyText(socialInfo.mobile)"></i>
-                      </div>
-                      <div class="social-info-item">
-                        <vk-data-icon name="vk-icon-weixin" :size="18" color="#6b7687"></vk-data-icon>
-                        <span class="social-info-label">微信号</span>
-                        <span class="social-info-value">{{ socialInfo.weixin_no || '-' }}</span>
-                        <i v-if="socialInfo.weixin_no" class="el-icon-document-copy copy-icon" @click="copyText(socialInfo.weixin_no)"></i>
-                      </div>
+                <section class="detail-card detail-card-register">
+                  <div class="detail-card-title">注册与登录</div>
+                  <div class="detail-info-grid">
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">注册时间：</span>
+                      <span class="detail-info-value">{{ formatTime(detailData.register_date) }}</span>
                     </div>
-                    <div class="social-qrcode">
-                      <el-image
-                        v-if="socialInfo.weixin_qrcode"
-                        class="social-qrcode-img"
-                        :src="socialInfo.weixin_qrcode"
-                        fit="contain"
-                        :preview-src-list="[socialInfo.weixin_qrcode]"
-                      ></el-image>
-                      <span v-else class="summary-empty">暂无二维码</span>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">最后登录：</span>
+                      <span class="detail-info-value">{{ formatTime(detailData.last_login_date) }}</span>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">注册 IP：</span>
+                      <span class="detail-info-value">{{ displayValue(detailData.register_ip) }}</span>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">最后登录 IP：</span>
+                      <span class="detail-info-value">{{ displayValue(detailData.last_login_ip) }}</span>
                     </div>
                   </div>
+                </section>
+                <section class="detail-card">
+                  <div class="detail-card-title">邀请信息</div>
+                  <div class="detail-info-grid">
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">邀请码：</span>
+                      <div class="detail-value">
+                        {{ displayValue(detailData.my_invite_code) }}
+                        <el-button
+                          v-if="vk.pubfn.isNotNull(detailData.my_invite_code)"
+                          type="text"
+                          class="icon-button copy-button"
+                          icon="el-icon-document-copy"
+                          title="复制邀请码"
+                          @click="copyText(detailData.my_invite_code)"
+                        ></el-button>
+                      </div>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">邀请人：</span>
+                      <div>{{ inviterName }}</div>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">邀请人 ID：</span>
+                      <div class="detail-value">
+                        {{ inviterId }}
+                        <el-button
+                          v-if="inviterId !== '-'"
+                          type="text"
+                          class="icon-button copy-button"
+                          icon="el-icon-document-copy"
+                          title="复制邀请人 ID"
+                          @click="copyText(inviterId)"
+                        ></el-button>
+                      </div>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">受邀时间：</span>
+                      <div>{{ formatTime(detailData.invite_time) }}</div>
+                    </div>
+                    <div class="detail-info-item">
+                      <span class="detail-info-label">邀请人锁定：</span>
+                      <el-tag :type="inviterLockInfo.tagType" size="mini">{{ inviterLockInfo.label }}</el-tag>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <div class="detail-aside">
+                <section class="detail-card">
+                  <div class="detail-card-title">第三方账号</div>
+                  <div class="third-party-list">
+                    <div v-for="item in thirdPartyRows" :key="item.key" class="third-party-item">
+                      <vk-data-icon :name="item.iconClass" :size="18" :class="item.className"></vk-data-icon>
+                      <span class="platform-label">{{ item.label }}</span>
+                      <span v-if="item.isBound" class="account-bound">
+                        <i class="el-icon-circle-check"></i>
+                        已绑定
+                      </span>
+                      <span v-else class="summary-empty">未绑定</span>
+                    </div>
+                  </div>
+                </section>
+                <section class="detail-card detail-card-social">
+                  <div class="social-info">
+                    <div class="detail-card-title">社交信息</div>
+                    <div class="detail-info-grid">
+                      <div class="detail-info-item">
+                        <span class="detail-info-label">手机号：</span>
+                        <div class="detail-value">
+                          {{ displayValue(socialInfo.mobile) }}
+                          <el-button
+                            v-if="vk.pubfn.isNotNull(socialInfo.mobile)"
+                            type="text"
+                            class="icon-button copy-button"
+                            icon="el-icon-document-copy"
+                            title="复制社交手机号"
+                            @click="copyText(socialInfo.mobile)"
+                          ></el-button>
+                        </div>
+                      </div>
+                      <div class="detail-info-item">
+                        <span class="detail-info-label">微信号：</span>
+                        <div class="detail-value">
+                          {{ displayValue(socialInfo.weixin_no) }}
+                          <el-button
+                            v-if="vk.pubfn.isNotNull(socialInfo.weixin_no)"
+                            type="text"
+                            class="icon-button copy-button"
+                            icon="el-icon-document-copy"
+                            title="复制微信号"
+                            @click="copyText(socialInfo.weixin_no)"
+                          ></el-button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <el-image
+                    v-if="vk.pubfn.isNotNull(socialInfo.weixin_qrcode)"
+                    class="social-qrcode"
+                    :src="socialInfo.weixin_qrcode"
+                    fit="contain"
+                    alt="微信二维码"
+                    :preview-src-list="[socialInfo.weixin_qrcode]"
+                  ></el-image>
+                  <span v-else class="summary-empty">暂无二维码</span>
                 </section>
               </div>
             </div>
@@ -253,41 +248,41 @@
 
           <el-tab-pane label="实名认证" name="realname">
             <div class="detail-grid">
-              <section class="detail-card detail-card-span-3 detail-card-realname">
+              <section class="detail-card full-row detail-card-realname">
                 <div class="detail-card-title">实名认证信息</div>
                 <div class="detail-info-grid detail-info-grid-3">
                   <div class="detail-info-item">
-                    <span class="detail-info-label">认证状态</span>
+                    <span class="detail-info-label">认证状态：</span>
                     <span class="detail-info-value">
                       <el-tag :type="realnameStatusInfo.tagType" size="mini" effect="light">{{ realnameStatusInfo.label }}</el-tag>
                     </span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">认证类型</span>
+                    <span class="detail-info-label">认证类型：</span>
                     <span class="detail-info-value">{{ realnameTypeText }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">认证时间</span>
+                    <span class="detail-info-label">认证时间：</span>
                     <span class="detail-info-value">{{ formatTime(realnameAuth.auth_date) }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">真实姓名/企业名</span>
+                    <span class="detail-info-label">真实姓名/企业名：</span>
                     <span class="detail-info-value">{{ realnameAuth.real_name || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">证件号码</span>
+                    <span class="detail-info-label">证件号码：</span>
                     <span class="detail-info-value">{{ realnameAuth.identity || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">联系人</span>
+                    <span class="detail-info-label">联系人：</span>
                     <span class="detail-info-value">{{ realnameAuth.contact_person || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">联系人手机号</span>
+                    <span class="detail-info-label">联系人手机号：</span>
                     <span class="detail-info-value">{{ realnameAuth.contact_mobile || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">联系人邮箱</span>
+                    <span class="detail-info-label">联系人邮箱：</span>
                     <span class="detail-info-value">{{ realnameAuth.contact_email || '-' }}</span>
                   </div>
                 </div>
@@ -297,39 +292,39 @@
 
           <el-tab-pane label="注册环境" name="registerEnv">
             <div class="detail-grid">
-              <section class="detail-card detail-card-span-3">
+              <section class="detail-card full-row">
                 <div class="detail-card-title">注册环境信息</div>
                 <div class="detail-info-grid detail-info-grid-3">
                   <div class="detail-info-item">
-                    <span class="detail-info-label">AppId</span>
+                    <span class="detail-info-label">AppId：</span>
                     <span class="detail-info-value">{{ registerEnv.appid || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">平台</span>
+                    <span class="detail-info-label">平台：</span>
                     <span class="detail-info-value">{{ registerEnv.uni_platform || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">系统</span>
+                    <span class="detail-info-label">系统：</span>
                     <span class="detail-info-value">{{ registerEnv.os_name || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">应用名称</span>
+                    <span class="detail-info-label">应用名称：</span>
                     <span class="detail-info-value">{{ registerEnv.app_name || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">应用版本</span>
+                    <span class="detail-info-label">应用版本：</span>
                     <span class="detail-info-value">{{ registerEnv.app_version || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">版本号</span>
+                    <span class="detail-info-label">版本号：</span>
                     <span class="detail-info-value">{{ registerEnv.app_version_code || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">渠道/场景</span>
+                    <span class="detail-info-label">渠道/场景：</span>
                     <span class="detail-info-value">{{ registerEnv.channel || '-' }}</span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">客户端IP</span>
+                    <span class="detail-info-label">客户端IP：</span>
                     <span class="detail-info-value">{{ registerEnv.client_ip || '-' }}</span>
                   </div>
                 </div>
@@ -338,22 +333,22 @@
           </el-tab-pane>
 
           <el-tab-pane label="角色与权限" name="rolePermission">
-            <div class="detail-grid detail-grid-main">
-              <section class="detail-card detail-card-span-2">
+            <div class="detail-grid">
+              <section class="detail-card">
                 <div class="detail-card-title">
-                  <span>角色列表</span>
-                  <i class="el-icon-edit-outline edit-icon" @click="onBindRole"></i>
+                  角色列表
+                  <el-button type="text" class="icon-button" icon="el-icon-edit-outline" title="授权角色" @click="onBindRole"></el-button>
                 </div>
-                <div class="tag-list tag-list-wrap">
-                  <el-tag v-for="item in roleTagList" :key="item.value" size="mini" effect="light" type="primary">{{ item.label }}</el-tag>
+                <div class="tag-list">
+                  <el-tag disable-transitions v-for="item in roleTagList" :key="item.value" size="mini" effect="light" type="primary">{{ item.label }}</el-tag>
                   <span v-if="roleTagList.length === 0" class="summary-empty">暂无角色</span>
                 </div>
               </section>
-              <section class="detail-card detail-card-permission">
+              <section class="detail-card">
                 <div class="detail-card-title">权限状态</div>
                 <div class="detail-info-grid">
                   <div class="detail-info-item">
-                    <span class="detail-info-label">允许登录后台</span>
+                    <span class="detail-info-label">允许登录后台：</span>
                     <span class="detail-info-value">
                       <el-tag :type="detailData.allow_login_background ? 'success' : 'danger'" size="mini" effect="light">
                         {{ detailData.allow_login_background ? '允许' : '禁止' }}
@@ -361,7 +356,7 @@
                     </span>
                   </div>
                   <div class="detail-info-item">
-                    <span class="detail-info-label">可登录应用</span>
+                    <span class="detail-info-label">可登录应用：</span>
                     <span class="detail-info-value">{{ appTagList.length > 0 ? appTagList.length + ' 个' : '全部应用' }}</span>
                   </div>
                 </div>
@@ -371,7 +366,7 @@
 
           <el-tab-pane label="操作日志" name="logs">
             <div class="detail-grid">
-              <section class="detail-card detail-card-span-3">
+              <section class="detail-card full-row">
                 <div class="detail-card-title">用户时间线</div>
                 <el-timeline>
                   <el-timeline-item v-for="(item, index) in timelineList" :key="index" :timestamp="item.time" placement="top">
@@ -388,7 +383,7 @@
 
     <template v-slot:footer="{ close }">
       <div class="dialog-footer">
-        <el-button size="small" @click="close">关闭</el-button>
+        <el-button @click="close">关闭</el-button>
       </div>
     </template>
   </vk-data-dialog>
@@ -412,8 +407,7 @@
       return {
         page: {
           title: '用户详情',
-          top: '2vh',
-          width: '1280px',
+          width: '1100px',
           loading: false,
         },
         activeTab: 'base',
@@ -446,6 +440,9 @@
             this.detailData = Object.assign({}, this.detailData, data.info || {});
           },
         });
+      },
+      displayValue(value) {
+        return vk.pubfn.isNull(value) ? '-' : value;
       },
       formatTime(value) {
         if (vk.pubfn.isNull(value)) {
@@ -604,13 +601,13 @@
         return map[this.realnameAuth.auth_status] || { label: '未认证', tagType: 'info' };
       },
       thirdPartyRows() {
+        const vk = uni.vk;
         let rows = [];
         let pushRow = (key, label, isBound, iconClass, className) => {
           rows.push({
             key,
             label,
-            value: isBound ? '已绑定' : '未绑定',
-            tagType: isBound ? 'success' : 'info',
+            isBound,
             iconClass,
             className,
           });
@@ -648,6 +645,7 @@
         });
       },
       timelineList() {
+        const vk = uni.vk;
         let list = [];
         list.push({
           title: '用户注册',
@@ -682,304 +680,176 @@
 </script>
 
 <style lang="scss" scoped>
-  .user-detail-dialog-body {
-    min-height: 480px;
-  }
+  ::v-deep .el-dialog.vk-user-detail-dialog {
+    &:not(.is-fullscreen) {
+      display: flex;
+      flex-direction: column;
+      max-width: calc(100% - 32px);
+      max-height: 92vh;
+    }
 
-  ::v-deep {
-    .el-tabs__nav-wrap::after {
-      height: 1px;
-      background-color: #ebeef5;
+    > .el-dialog__body {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0;
+    }
+
+    > .el-dialog__footer {
+      position: static;
+      padding: 10px 24px;
     }
   }
 
   .detail-panel {
-    color: #2f3b52;
-  }
-
-  .detail-summary-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 2px 10px;
-    ::v-deep {
-      .el-button + .el-button {
-        margin-left: 0px !important;
-      }
-    }
-  }
-
-  .detail-summary-card {
-    display: grid;
-    grid-template-columns: 5fr 3fr 3fr;
-    gap: 0;
-    padding: 15px 10px;
-  }
-
-  .summary-block {
-    min-width: 0;
-    padding: 0 26px;
-  }
-
-  .summary-block + .summary-block {
-    border-left: 1px solid #ebeef5;
-  }
-
-  .summary-user {
-    display: flex;
-    gap: 22px;
-    align-items: flex-start;
-  }
-
-  .summary-user-avatar {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .summary-user-content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .summary-user-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 6px;
-  }
-
-  .summary-user-name {
-    font-size: 22px;
-    line-height: 1;
-    font-weight: 600;
-    color: #1f2d3d;
-  }
-
-  .summary-line,
-  .summary-info-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    line-height: 28px;
+    --section-gap: 20px;
+    --row-height: 35px;
+    --title-gap: 12px;
+    padding: 0 28px;
+    color: #303133;
     font-size: 14px;
-    min-height: 28px;
+    line-height: 22px;
+    word-break: normal;
+    overflow-wrap: anywhere;
   }
 
-  .summary-line-tags,
-  .summary-info-top {
-    align-items: center;
-  }
-
-  .summary-block {
-    --summary-label-width: 86px;
-  }
-
-  .summary-main {
-    --summary-label-width: 80px;
-  }
-
-  .summary-meta {
-    --summary-label-width: 84px;
-  }
-
-  .summary-extra {
-    --summary-label-width: 92px;
-  }
-
-  .summary-label,
-  .summary-info-label,
-  .third-party-label {
-    flex: 0 0 auto;
-    color: #6b7687;
-  }
-
-  .summary-label,
-  .summary-info-label {
-    flex-basis: var(--summary-label-width);
-  }
-
-  .detail-info-label {
-    flex: 0 0 var(--detail-label-width, 90px);
-    color: #6b7687;
-  }
-
-  .summary-value,
-  .summary-info-value,
-  .detail-info-value,
-  .third-party-value {
-    color: #2f3b52;
-    min-width: 0;
-  }
-
-  .detail-info-value-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .summary-empty {
-    color: #a0aec0;
-  }
-
+  .profile-header,
+  .profile-user,
+  .profile-title,
+  .profile-meta,
+  .profile-field,
+  .detail-value,
+  .profile-actions,
   .tag-list {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
     min-width: 0;
   }
 
-  .tag-list-wrap {
-    padding-top: 4px;
+  .profile-header {
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 0 12px;
   }
 
-  .copy-icon {
-    color: #9aa5b1;
-    cursor: pointer;
-    transition: color 0.2s ease;
+  .profile-user {
+    gap: 18px;
   }
 
-  .copy-icon:hover {
-    color: #409eff;
+  .profile-avatar {
+    flex: none;
+    background-color: #f0f2f5;
+    color: #c0c4cc;
+    font-size: 30px;
   }
 
-  .edit-icon {
-    color: #409eff;
-    cursor: pointer;
-    font-size: 16px;
+  .profile-content {
+    min-width: 0;
+  }
+
+  .profile-title,
+  .profile-meta,
+  .tag-list {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .profile-title {
+    gap: 10px;
+  }
+
+  .profile-name {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+
+  .profile-roles {
+    border-left: 1px solid #dcdfe6;
+    padding-left: 12px;
+    margin-left: 2px;
+  }
+
+  .profile-meta {
+    margin-top: 8px;
+    gap: 3px 24px;
+    font-size: 13px;
+    color: #606266;
+  }
+
+  .profile-field .detail-info-label {
+    flex: none;
+  }
+
+  .profile-actions {
+    flex: none;
+  }
+
+  .detail-tabs ::v-deep {
+    .el-tabs__header {
+      margin: 0;
+    }
+
+    .el-tabs__nav-wrap::after {
+      height: 1px;
+      background-color: #e4e7ed;
+    }
+
+    .el-tabs__item,
+    .el-tabs__nav-next,
+    .el-tabs__nav-prev {
+      height: 46px;
+      line-height: 46px;
+    }
+
+    .el-tabs__item.is-active {
+      font-weight: 600;
+    }
+
+    .el-tabs__content {
+      padding: 24px 0;
+    }
   }
 
   .detail-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(326px, 33%);
+    gap: 32px;
   }
 
-  .detail-grid-main {
-    align-items: start;
-  }
-
+  .detail-main,
+  .detail-aside,
   .detail-card {
-    --detail-label-width: 90px;
-    background: #ffffff;
-    border: 1px solid #ebeef5;
-    border-radius: 10px;
-    padding: 15px 18px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    min-height: 110px;
-  }
-
-  .detail-card-span-2 {
-    grid-column: span 2;
-  }
-
-  .detail-card-pair {
-    grid-column: span 3;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-
-  .social-content {
-    display: flex;
-    gap: 16px;
-    min-height: 100px;
-  }
-
-  .social-info-list {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 20px;
     min-width: 0;
   }
 
-  .social-info-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
+  .detail-aside {
+    padding-left: 32px;
+    border-left: 1px solid #ebeef5;
   }
 
-  .social-info-label {
-    color: #6b7687;
-    flex: 0 0 auto;
-  }
-
-  .social-info-value {
-    color: #2f3b52;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .social-qrcode {
-    flex: 0 0 120px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f7f9fc;
-    border: 1px solid #ebeef5;
-    border-radius: 8px;
-    padding: 10px;
-  }
-
-  .social-qrcode-img {
-    width: 120px;
-    height: 120px;
-    border-radius: 4px;
-  }
-
-  .detail-card-span-3 {
-    grid-column: span 3;
+  .detail-main .detail-card + .detail-card,
+  .detail-aside .detail-card + .detail-card {
+    padding-top: var(--section-gap);
+    margin-top: var(--section-gap);
+    border-top: 1px solid #ebeef5;
   }
 
   .detail-card-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    font-size: 20px;
+    font-size: 15px;
     font-weight: 600;
-    color: #1f2d3d;
-  }
-
-  .detail-card-basic {
-    --detail-label-width: 72px;
-  }
-
-  .detail-card-third-party {
-    --third-party-label-width: 56px;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .detail-card-register {
-    --detail-label-width: 96px;
-  }
-
-  .detail-card-social-public,
-  .detail-card-social,
-  .detail-card-register-env,
-  .detail-card-permission {
-    --detail-label-width: 90px;
-  }
-
-  .detail-card-realname {
-    --detail-label-width: 112px;
+    line-height: 16px;
+    padding-left: 10px;
+    border-left: 3px solid #409eff;
+    margin-bottom: var(--title-gap);
   }
 
   .detail-info-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 20px;
   }
 
-  .detail-info-grid-2 {
+  .detail-main .detail-info-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -987,68 +857,106 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .detail-info-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 28px;
-    font-size: 14px;
+  .full-row {
+    grid-column: 1 / -1;
   }
 
-  .detail-info-item-full {
-    grid-column: span 2;
-  }
-
-  .break-all {
-    word-break: break-all;
-  }
-
-  .action-link {
-    color: #409eff;
-    cursor: pointer;
-  }
-
-  .avatar-file-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .social-layout {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
-  }
-
-  .third-party-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    flex: 1;
-  }
-
+  .detail-info-item,
   .third-party-item {
     display: flex;
     align-items: center;
-    gap: 10px;
+    min-height: var(--row-height);
+  }
+
+  .detail-info-label {
+    flex: 0 0 98px;
+    color: #727883;
+  }
+
+  .detail-info-grid-3 .detail-info-label {
+    flex-basis: 116px;
+  }
+
+  .detail-info-value {
     min-width: 0;
+  }
+
+  .detail-value {
+    column-gap: 4px;
+  }
+
+  .icon-button {
+    flex: none;
+    color: #909399;
     font-size: 14px;
+    padding: 3px;
+    vertical-align: middle;
+    &:hover,
+    &:focus {
+      color: #409eff;
+    }
   }
 
-  .third-party-label {
-    flex: 0 0 var(--third-party-label-width, auto);
+  .copy-button {
+    // 复制图标字形偏高 1px，调整上下内边距，保持按钮总高度不变。
+    padding: 4px 3px 2px;
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .third-party-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    font-size: 18px;
-    line-height: 1;
-    flex: 0 0 22px;
+  .profile-field:hover .copy-button,
+  .detail-info-item:hover .copy-button,
+  .copy-button:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .tag-list .el-tag {
+    height: auto;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .summary-empty {
+    color: #909399;
+    font-size: 13px;
+  }
+
+  .third-party-item {
+    gap: 12px;
+    min-height: 36px;
+  }
+
+  @media screen and (min-width: 991px) {
+    .detail-aside,
+    .detail-aside > .detail-card:first-child {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-aside > .detail-card:first-child,
+    .third-party-list {
+      flex: 1;
+    }
+
+    .third-party-list {
+      display: grid;
+      grid-auto-rows: 1fr;
+    }
+
+    // 社交信息与左侧三行邀请信息的标题对齐
+    .social-info .detail-info-item {
+      min-height: calc(var(--row-height) * 1.5);
+    }
+  }
+
+  .platform-label {
+    flex: 1;
+  }
+
+  .account-bound {
+    color: #529b2e;
+    font-size: 13px;
   }
 
   .platform-wechat {
@@ -1059,7 +967,8 @@
     color: #1677ff;
   }
 
-  .platform-apple {
+  .platform-apple,
+  .platform-douyin {
     color: #111111;
   }
 
@@ -1067,141 +976,142 @@
     color: #12b7f5;
   }
 
-  .platform-douyin {
-    color: #111111;
-  }
-
   .platform-huawei {
     color: #d81e06;
   }
 
-  .qrcode-box {
-    flex: 0 0 124px;
-    text-align: center;
+  .detail-card-social {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .detail-info-label {
+      flex-basis: 64px;
+    }
   }
 
-  .qrcode-title {
-    margin-bottom: 10px;
-    font-size: 13px;
-    color: #6b7687;
+  .social-info {
+    flex: 1 0 184px;
+    min-width: 0;
   }
 
-  .qrcode-image {
-    width: 96px;
-    height: 96px;
+  .social-qrcode {
+    flex: none;
+    width: 88px;
+    height: 88px;
+    padding: 4px;
+    border-radius: 4px;
     border: 1px solid #ebeef5;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  .json-block {
-    margin: 0;
-    padding: 14px;
-    background: #f7f9fc;
-    border-radius: 8px;
-    border: 1px solid #ebeef5;
-    color: #334155;
-    font-size: 13px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    word-break: break-all;
   }
 
   .timeline-title {
-    font-size: 14px;
     font-weight: 600;
-    color: #1f2d3d;
   }
 
   .timeline-desc {
     margin-top: 4px;
+    color: #606266;
     font-size: 13px;
-    color: #6b7687;
   }
 
   .dialog-footer {
     display: flex;
     justify-content: flex-end;
-  }
-
-  ::v-deep .vk-user-detail-dialog {
-    .el-dialog__body {
-      padding: 0 18px 18px;
-    }
-
-    .el-tabs__header {
-      margin-bottom: 14px;
-      padding: 0 2px;
-    }
-
-    .el-tabs__item {
-      height: 44px;
-      line-height: 44px;
-      font-size: 15px;
-      color: #4a5568;
-    }
-
-    .el-tabs__item.is-active {
-      color: #2d6cdf;
-      font-weight: 600;
-    }
-
-    .el-tabs__active-bar {
-      background-color: #2d6cdf;
+    .el-button {
+      min-width: 76px;
     }
   }
 
-  @media screen and (max-width: 1280px) {
-    .detail-summary-card {
-      grid-template-columns: 1fr;
-      gap: 18px;
+  @media screen and (max-height: 840px) {
+    .detail-panel {
+      --section-gap: 14px;
+      --row-height: 31px;
+      --title-gap: 8px;
     }
-
-    .summary-block {
-      padding: 0;
+    .profile-header {
+      padding: 16px 0 6px;
     }
+    .detail-tabs ::v-deep .el-tabs__content {
+      padding: 18px 0;
+    }
+  }
 
-    .summary-block + .summary-block {
-      border-left: 0;
+  @media screen and (max-width: 1099px) {
+    .detail-panel {
+      padding: 0 20px;
+    }
+    .detail-grid {
+      gap: 20px;
+      grid-template-columns: minmax(0, 1fr) 314px;
+    }
+    .detail-aside {
+      padding-left: 20px;
+    }
+    .detail-info-label {
+      flex-basis: 92px;
+    }
+    .detail-card-basic .detail-info-label {
+      flex-basis: 78px;
+    }
+    .detail-info-grid-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 990px) {
+    .detail-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .detail-aside {
+      border-left: none;
+      padding: var(--section-gap) 0 0;
       border-top: 1px solid #ebeef5;
-      padding-top: 18px;
     }
-
-    .detail-grid,
-    .detail-info-grid-3 {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .detail-card-span-2,
-    .detail-card-span-3 {
-      grid-column: span 2;
+    .third-party-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 32px;
     }
   }
 
-  @media screen and (max-width: 768px) {
-    .detail-summary-actions {
+  @media screen and (max-width: 760px) {
+    .profile-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .profile-user {
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .profile-avatar {
+      max-width: 52px;
+      max-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-actions {
       flex-wrap: wrap;
-      justify-content: flex-start;
+      gap: 8px;
+      .el-button {
+        margin-left: 0;
+      }
     }
 
-    .summary-user {
-      flex-direction: column;
+    .profile-roles {
+      border-left: none;
+      padding-left: 0;
+      margin-left: 0;
     }
 
-    .detail-grid,
-    .detail-info-grid-2,
-    .detail-info-grid-3 {
-      grid-template-columns: 1fr;
-    }
-
-    .detail-card-span-2,
-    .detail-card-span-3,
-    .detail-info-item-full {
-      grid-column: span 1;
-    }
-
-    .social-layout {
-      flex-direction: column;
+    .detail-main .detail-info-grid,
+    .detail-info-grid-3,
+    .third-party-list {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

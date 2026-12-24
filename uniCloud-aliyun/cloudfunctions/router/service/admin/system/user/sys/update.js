@@ -5,6 +5,8 @@ module.exports = {
    * @url admin/system/user/sys/update 前端调用的url参数地址
    * data 请求参数 说明
    * @param {String} _id 		用户ID
+   * @param {String} [formType=update] update 编辑用户资料，comment 编辑备注，tags 编辑标签
+   * @param {String[]} tags 用户标签ID列表
    * @param {String} nickname 		昵称
    * @param {String} gender 			性别
    * @param {Boolean} mobile 		手机号
@@ -21,7 +23,32 @@ module.exports = {
     let { uid } = data;
     let res = { code: 0, msg: '' };
     // 业务逻辑开始-----------------------------------------------------------
-    let { _id, nickname, avatar, gender, mobile, email, comment, allow_login_background, dcloud_appid = [], login_appid_type, tags } = data;
+    let { _id, formType = 'update', nickname, avatar, gender, mobile, email, comment, allow_login_background, dcloud_appid = [], login_appid_type, tags } = data;
+    let dbName = 'uni-id-users';
+
+    if (!['update', 'comment', 'tags'].includes(formType)) {
+      return { code: -1, msg: 'formType 仅支持 update、comment、tags' };
+    }
+
+    // 详情页单独编辑备注或标签，允许用空字符串或空数组清空。
+    if (formType !== 'update') {
+      if (typeof _id !== 'string' || vk.pubfn.isNull(_id.trim())) {
+        return { code: -1, msg: '用户ID不能为空' };
+      }
+      if (formType === 'comment' && typeof comment !== 'string') {
+        return { code: -1, msg: '备注必须是字符串' };
+      }
+      if (formType === 'tags' && (!Array.isArray(tags) || tags.some((id) => typeof id !== 'string' || vk.pubfn.isNull(id.trim())))) {
+        return { code: -1, msg: '标签必须是有效的标签ID数组' };
+      }
+      res.num = await vk.baseDao.updateById({
+        dbName,
+        id: _id,
+        dataJson: { [formType]: data[formType] },
+      });
+      return res;
+    }
+
     let mobile_confirmed;
     let email_confirmed;
     // 参数合法校验开始-----------------------------------------------------------
@@ -30,8 +57,6 @@ module.exports = {
       return formRulesRes;
     }
     // 参数合法校验结束-----------------------------------------------------------
-
-    let dbName = 'uni-id-users';
 
     // 检测mobile
     if (mobile) {
