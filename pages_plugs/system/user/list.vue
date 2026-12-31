@@ -208,20 +208,20 @@
           ],
           customRightBtns: [
             {
-              title: '编辑',
-              type: 'primary',
-              icon: 'el-icon-edit',
-              onClick: (item) => this.updateBtn(item),
+              title: '角色',
+              type: 'default',
+              icon: 'el-icon-user',
+              onClick: (item) => this.bindRoleBtn(item),
             },
           ],
           rightBtns: [
             {
               mode: 'more',
               splitButton: true, // 默认点击箭头展开，设置 trigger: 'hover' 可改为悬停展开
-              title: '角色',
-              type: 'default',
-              icon: 'el-icon-user',
-              onClick: (item) => this.bindRoleBtn(item),
+              title: '编辑',
+              type: 'primary',
+              icon: 'el-icon-edit',
+              onClick: (item) => this.updateBtn(item),
             },
           ],
           rightBtnsMore: [
